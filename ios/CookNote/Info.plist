@@ -36,6 +36,10 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
+	<key>NSCameraUsageDescription</key>
+	<string>CookNote utilise la caméra pour photographier vos recettes et scanner des QR codes.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>CookNote accède à votre galerie pour associer des photos à vos recettes et votre carnet.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
