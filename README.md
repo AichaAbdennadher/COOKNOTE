@@ -1,113 +1,86 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# CookNote — Recettes étudiantes, liste de courses & carnet de cuisine
 
-# Getting Started
+Application mobile **100 % locale** (aucun backend, aucun appel réseau) développée en **React Native CLI** avec **TypeScript strict**, **Zustand + MMKV**, **React Navigation**, **VisionCamera** et **BootSplash**.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
 
-## Step 1: Start Metro
+## Choix techniques
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- **Type de projet : React Native CLI (`0.89.0`)**
+  - Permet l'intégration native complète (MMKV v4 Nitro, QuickCrypto PBKDF2, VisionCamera v5, BootSplash, icônes adaptatives Android) sans dépendre d'Expo Go ni de services cloud.
+- **Navigation : React Navigation v7 (`@react-navigation/native`, `native-stack`, `bottom-tabs`)**
+  - Architecture claire avec flux public (`AuthStack`: Connexion / Inscription) et flux privé (`AppTabs` à 4 onglets : Découvrir, Mes recettes, Courses, Carnet) avec Stacks imbriqués, écran Profil dans le header et modales (`QRScannerModal`, `CameraCaptureModal`) fortement typées via `ParamList`.
+- **Persistance & Sécurité locale : Zustand + MMKV (`react-native-mmkv` + `react-native-quick-crypto`)**
+  - 5 stores Zustand typés (`useAuthStore`, `useRecipesStore`, `useFavoritesStore`, `useShoppingStore`, `useJournalStore`) persistés dans MMKV via `createJSONStorage`.
+  - Données strictement isolées par utilisateur (`Record<userId, ...>`).
+  - Mots de passe jamais stockés en clair : hachage `PBKDF2-SHA256` avec sel aléatoire par compte.
+  - Réhydratation complète attendue (`useStoresHydrated`) avant de masquer le `BootSplash`.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
 
-```sh
-# Using npm
-npm start
+## Architecture (`src/`)
 
-# OR using Yarn
-yarn start
+```text
+src/
+├── components/
+│   ├── atoms/       (AppText, AppButton, AppInput, Badge, IconButton, Divider)
+│   ├── molecules/   (SearchBar, RecipeCard, RatingStars, EmptyState, ErrorState, ServingsSelector)
+│   ├── organisms/   (Header, RecipeList, CategoryGrid, RecipeForm, QRShareModal)
+│   └── templates/   (AppLayout)
+├── hooks/           (useDebounce, useCurrentUserData)
+├── navigation/      (RootNavigator, AuthStack, AppTabs, DiscoverStack, MyRecipesStack, JournalStack, types, modalCallbacks)
+├── repositories/    (recipeRepository.ts, errors.ts — seul point d'accès à assets/data/recipes.json)
+├── screens/         (auth/, discover/, myRecipes/, shopping/, journal/, profile/, modals/)
+├── store/           (storage.ts, hydration.ts, 5 stores Zustand)
+├── theme/           (colors.ts, spacing.ts, typography.ts, ThemeContext.tsx)
+├── types/           (recipe.ts, user.ts, shopping.ts, journal.ts)
+└── utils/           (guards.ts, scaleQuantity.ts, validators.ts, crypto.ts, fileStorage.ts, recipeImages.ts)
 ```
 
-## Step 2: Build and run your app
+---
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## Installation et lancement
 
-### Android
+### Prérequis
+- Node.js >= 22
+- JDK 17 + Android SDK (API 35/36)
 
-```sh
-# Using npm
+### Installation
+```bash
+npm install
+```
+
+### Lancement Android
+```bash
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
-
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+### Tests unitaires & TypeScript
+```bash
+npx tsc --noEmit
+npm test
 ```
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
-
-```sh
-npx react-native spm update
+### Générer l'APK Debug Android
+```bash
+cd android
+./gradlew assembleDebug
 ```
+L'APK est généré dans `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
+---
 
-```sh
-npx react-native spm add --deintegrate
-```
+## Fonctionnalités & Bonus implémentés
 
-#### Using CocoaPods instead
-
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
-
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
-
-To switch an existing app from Swift Package Manager to CocoaPods, run:
-
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
-
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- Catalogue local de 25 recettes réparties sur 5 catégories (`entree`, `plat`, `dessert`, `petit-dejeuner`, `snack`) validé au chargement par type guard `isRecipe`.
+- Repository asynchrone (`300–800 ms`) avec mode développeur « Simuler des erreurs » (1 requête sur 3) et bouton Réessayer.
+- Recette du jour aléatoire, recherche avec debounce (`400 ms`), filtres difficulté et durée maximale.
+- Détail recette avec recalcul dynamique des quantités (1 à 8 personnes), favoris et ajout à la liste de courses.
+- Création / modification / suppression de recettes personnelles avec photo caméra/galerie persistée dans `DocumentDirectoryPath/cooknote_photos`.
+- Liste de courses (`SectionList`) groupée par recette avec compteur dérivé « x / y articles achetés ».
+- Carnet de cuisine avec photo (VisionCamera / galerie), note 1–5, remarques et scan QR (`cooknote://recipe/{id}`) avec gestion de `RecipeNotFoundError` et permission caméra.
+- **Bonus X1** : Génération de QR code de partage (`react-native-qrcode-svg`).
+- **Bonus X2** : Fusion automatique des ingrédients identiques dans la liste de courses.
+- **Bonus X3** : Export / import JSON des recettes personnelles.
+- **Bonus X4** : Tests unitaires Jest (`scaleQuantity`, `validators`, `guards`, `useShoppingStore`).
+- **Bonus Profil** : Suppression complète du compte et de ses données associées.
