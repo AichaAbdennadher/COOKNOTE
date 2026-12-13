@@ -1,6 +1,11 @@
-import RNFS from '@dr.pogodin/react-native-fs';
+import {
+  DocumentDirectoryPath,
+  copyFile,
+  exists,
+  mkdir,
+} from '@dr.pogodin/react-native-fs';
 
-const PHOTOS_DIR = `${RNFS.DocumentDirectoryPath}/cooknote_photos`;
+const PHOTOS_DIR = `${DocumentDirectoryPath}/cooknote_photos`;
 
 function stripFileScheme(uri: string): string {
   return uri.startsWith('file://') ? uri.slice(7) : uri;
@@ -9,9 +14,9 @@ function stripFileScheme(uri: string): string {
 export async function persistPhotoToDocuments(
   sourceUri: string,
 ): Promise<string> {
-  const dirExists = await RNFS.exists(PHOTOS_DIR);
+  const dirExists = await exists(PHOTOS_DIR);
   if (!dirExists) {
-    await RNFS.mkdir(PHOTOS_DIR);
+    await mkdir(PHOTOS_DIR);
   }
 
   const cleanSource = stripFileScheme(sourceUri);
@@ -23,9 +28,9 @@ export async function persistPhotoToDocuments(
   const destinationPath = `${PHOTOS_DIR}/${fileName}`;
 
   if (cleanSource.startsWith('content://') || sourceUri.startsWith('content://')) {
-    await RNFS.copyFile(sourceUri, destinationPath);
+    await copyFile(sourceUri, destinationPath);
   } else {
-    await RNFS.copyFile(cleanSource, destinationPath);
+    await copyFile(cleanSource, destinationPath);
   }
 
   return `file://${destinationPath}`;

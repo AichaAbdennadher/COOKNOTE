@@ -17,7 +17,7 @@ export interface RecipeListProps {
   onToggleFavorite?: (recipeId: string) => void;
   emptyTitle?: string;
   emptyDescription?: string;
-  ListHeaderComponent?: ReactElement | null;
+  ListHeaderComponent?: ReactElement;
 }
 
 export function RecipeList({
