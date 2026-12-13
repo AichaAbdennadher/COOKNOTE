@@ -1,0 +1,521 @@
+[
+  {
+    "id": "r-001",
+    "title": "Pâtes au thon",
+    "category": "plat",
+    "difficulty": "facile",
+    "durationMin": 20,
+    "servings": 2,
+    "image": "pates-thon.png",
+    "ingredients": [
+      { "name": "Pâtes", "quantity": 200, "unit": "g" },
+      { "name": "Thon", "quantity": 1, "unit": "boîte" },
+      { "name": "Crème fraîche", "quantity": 2, "unit": "c.à.s" },
+      { "name": "Concentré de tomate", "quantity": 1, "unit": "c.à.s" },
+      { "name": "Ail", "quantity": 1, "unit": "gousse" }
+    ],
+    "steps": [
+      "Faire cuire les pâtes dans un grand volume d'eau bouillante salée.",
+      "Égoutter le thon et le faire revenir 2 minutes avec l'ail haché.",
+      "Ajouter la crème fraîche et le concentré de tomate, bien mélanger.",
+      "Égoutter les pâtes et les incorporer à la sauce hors du feu."
+    ]
+  },
+  {
+    "id": "r-002",
+    "title": "Salade de lentilles & feta",
+    "category": "entree",
+    "difficulty": "facile",
+    "durationMin": 15,
+    "servings": 2,
+    "image": "salade-lentilles.png",
+    "ingredients": [
+      { "name": "Lentilles cuites", "quantity": 250, "unit": "g" },
+      { "name": "Feta", "quantity": 80, "unit": "g" },
+      { "name": "Tomates cerises", "quantity": 120, "unit": "g" },
+      { "name": "Échalote", "quantity": 1, "unit": "pièce" },
+      { "name": "Huile d'olive", "quantity": 2, "unit": "c.à.s" }
+    ],
+    "steps": [
+      "Rincer et égoutter les lentilles cuites.",
+      "Couper les tomates cerises en deux et émincer l'échalote.",
+      "Émietter la feta par-dessus et assaisonner avec l'huile d'olive, sel et poivre."
+    ]
+  },
+  {
+    "id": "r-003",
+    "title": "Velouté de carottes au cumin",
+    "category": "entree",
+    "difficulty": "facile",
+    "durationMin": 25,
+    "servings": 3,
+    "image": "veloute-carottes.png",
+    "ingredients": [
+      { "name": "Carottes", "quantity": 500, "unit": "g" },
+      { "name": "Pomme de terre", "quantity": 1, "unit": "pièce" },
+      { "name": "Oignon", "quantity": 1, "unit": "pièce" },
+      { "name": "Cumin moulu", "quantity": 1, "unit": "c.à.c" },
+      { "name": "Bouillon de légumes", "quantity": 600, "unit": "ml" }
+    ],
+    "steps": [
+      "Éplucher et couper les carottes, la pomme de terre et l'oignon en dés.",
+      "Faire revenir l'oignon 3 minutes avec un filet d'huile et le cumin.",
+      "Ajouter les légumes et le bouillon, puis laisser mijoter 20 minutes.",
+      "Mixer finement jusqu'à obtenir un velouté onctueux."
+    ]
+  },
+  {
+    "id": "r-004",
+    "title": "Bruschetta tomate basilic",
+    "category": "entree",
+    "difficulty": "facile",
+    "durationMin": 10,
+    "servings": 2,
+    "image": "bruschetta.png",
+    "ingredients": [
+      { "name": "Pain de campagne", "quantity": 4, "unit": "tranches" },
+      { "name": "Tomates", "quantity": 2, "unit": "pièces" },
+      { "name": "Ail", "quantity": 1, "unit": "gousse" },
+      { "name": "Huile d'olive", "quantity": 2, "unit": "c.à.s" },
+      { "name": "Basilic frais", "quantity": 6, "unit": "feuilles" }
+    ],
+    "steps": [
+      "Faire griller les tranches de pain au grille-pain ou à la poêle.",
+      "Frotter le pain chaud avec la gousse d'ail coupée en deux.",
+      "Couper les tomates en petits dés, mélanger avec l'huile d'olive et le basilic ciselé.",
+      "Répartir la garniture sur les tartines et servir aussitôt."
+    ]
+  },
+  {
+    "id": "r-005",
+    "title": "Œufs mimosa express",
+    "category": "entree",
+    "difficulty": "facile",
+    "durationMin": 15,
+    "servings": 2,
+    "image": "oeufs-mimosa.png",
+    "ingredients": [
+      { "name": "Œufs", "quantity": 4, "unit": "pièces" },
+      { "name": "Mayonnaise", "quantity": 2, "unit": "c.à.s" },
+      { "name": "Moutarde", "quantity": 1, "unit": "c.à.c" },
+      { "name": "Ciboulette", "quantity": 1, "unit": "c.à.s" }
+    ],
+    "steps": [
+      "Cuire les œufs 10 minutes dans l'eau bouillante puis les refroidir dans l'eau froide.",
+      "Écaler les œufs, les couper en deux et récupérer les jaunes.",
+      "Écraser les jaunes avec la mayonnaise, la moutarde et la ciboulette.",
+      "Garnir les blancs d'œufs avec la préparation."
+    ]
+  },
+  {
+    "id": "r-006",
+    "title": "Taboulé maison citronné",
+    "category": "entree",
+    "difficulty": "facile",
+    "durationMin": 20,
+    "servings": 4,
+    "image": "taboule.png",
+    "ingredients": [
+      { "name": "Semoule moyenne", "quantity": 200, "unit": "g" },
+      { "name": "Tomates", "quantity": 2, "unit": "pièces" },
+      { "name": "Concombre", "quantity": 0.5, "unit": "pièce" },
+      { "name": "Citron", "quantity": 1, "unit": "pièce" },
+      { "name": "Menthe fraîche", "quantity": 10, "unit": "feuilles" }
+    ],
+    "steps": [
+      "Verser le jus du citron et 150 ml d'eau froide sur la semoule, laisser gonfler 15 minutes.",
+      "Couper les tomates et le concombre en tout petits dés.",
+      "Ciseler la menthe et tout mélanger avec 2 c.à.s d'huile d'olive."
+    ]
+  },
+  {
+    "id": "r-007",
+    "title": "Riz cantonais étudiant",
+    "category": "plat",
+    "difficulty": "facile",
+    "durationMin": 20,
+    "servings": 2,
+    "image": "riz-cantonais.png",
+    "ingredients": [
+      { "name": "Riz cuit", "quantity": 300, "unit": "g" },
+      { "name": "Œufs", "quantity": 2, "unit": "pièces" },
+      { "name": "Petits pois", "quantity": 100, "unit": "g" },
+      { "name": "Dés de jambon", "quantity": 100, "unit": "g" },
+      { "name": "Sauce soja", "quantity": 2, "unit": "c.à.s" }
+    ],
+    "steps": [
+      "Battre les œufs en omelette et les cuire rapidement en morceaux dans une poêle.",
+      "Ajouter les petits pois et les dés de jambon, faire sauter 3 minutes.",
+      "Incorporer le riz cuit et la sauce soja, faire revenir à feu vif 4 minutes."
+    ]
+  },
+  {
+    "id": "r-008",
+    "title": "Dahl de lentilles corail",
+    "category": "plat",
+    "difficulty": "moyen",
+    "durationMin": 30,
+    "servings": 3,
+    "image": "dahl-lentilles.png",
+    "ingredients": [
+      { "name": "Lentilles corail", "quantity": 250, "unit": "g" },
+      { "name": "Lait de coco", "quantity": 200, "unit": "ml" },
+      { "name": "Pulpe de tomate", "quantity": 200, "unit": "g" },
+      { "name": "Curry en poudre", "quantity": 2, "unit": "c.à.c" },
+      { "name": "Oignon", "quantity": 1, "unit": "pièce" }
+    ],
+    "steps": [
+      "Faire revenir l'oignon émincé avec le curry pendant 3 minutes.",
+      "Ajouter les lentilles corail rincées, la pulpe de tomate, le lait de coco et 200 ml d'eau.",
+      "Laisser mijoter à feu doux 20 minutes en remuant régulièrement."
+    ]
+  },
+  {
+    "id": "r-009",
+    "title": "Omelette aux champignons & fromage",
+    "category": "plat",
+    "difficulty": "facile",
+    "durationMin": 12,
+    "servings": 1,
+    "image": "omelette-champignons.png",
+    "ingredients": [
+      { "name": "Œufs", "quantity": 3, "unit": "pièces" },
+      { "name": "Champignons de Paris", "quantity": 100, "unit": "g" },
+      { "name": "Emmental râpé", "quantity": 40, "unit": "g" },
+      { "name": "Beurre", "quantity": 10, "unit": "g" }
+    ],
+    "steps": [
+      "Émincer les champignons et les faire dorer dans le beurre 5 minutes.",
+      "Battre les œufs avec une pincée de sel et de poivre.",
+      "Verser sur les champignons, parsemer de fromage râpé et plier dès que c'est pris."
+    ]
+  },
+  {
+    "id": "r-010",
+    "title": "Chili sin carne rapide",
+    "category": "plat",
+    "difficulty": "moyen",
+    "durationMin": 30,
+    "servings": 4,
+    "image": "chili-sin-carne.png",
+    "ingredients": [
+      { "name": "Haricots rouges", "quantity": 400, "unit": "g" },
+      { "name": "Maïs doux", "quantity": 150, "unit": "g" },
+      { "name": "Tomates concassées", "quantity": 400, "unit": "g" },
+      { "name": "Oignon", "quantity": 1, "unit": "pièce" },
+      { "name": "Paprika", "quantity": 1, "unit": "c.à.c" }
+    ],
+    "steps": [
+      "Faire revenir l'oignon émincé avec le paprika 4 minutes.",
+      "Ajouter les tomates concassées, les haricots rouges égouttés et le maïs.",
+      "Laisser mijoter 20 minutes à feu doux avant de servir avec du riz."
+    ]
+  },
+  {
+    "id": "r-011",
+    "title": "Gratin de pâtes express",
+    "category": "plat",
+    "difficulty": "moyen",
+    "durationMin": 35,
+    "servings": 3,
+    "image": "gratin-pates.png",
+    "ingredients": [
+      { "name": "Coquillettes", "quantity": 250, "unit": "g" },
+      { "name": "Crème liquide", "quantity": 200, "unit": "ml" },
+      { "name": "Emmental râpé", "quantity": 100, "unit": "g" },
+      { "name": "Lardons ou tofu fumé", "quantity": 100, "unit": "g" }
+    ],
+    "steps": [
+      "Préchauffer le four à 200°C et cuire les pâtes al dente.",
+      "Faire dorer les lardons ou le tofu fumé à la poêle.",
+      "Mélanger pâtes, crème, lardons et la moitié du fromage dans un plat.",
+      "Couvrir du reste de fromage et enfourner 15 minutes jusqu'à ce que ça gratine."
+    ]
+  },
+  {
+    "id": "r-012",
+    "title": "Mug cake au chocolat",
+    "category": "dessert",
+    "difficulty": "facile",
+    "durationMin": 5,
+    "servings": 1,
+    "image": "mug-cake.png",
+    "ingredients": [
+      { "name": "Chocolat noir", "quantity": 40, "unit": "g" },
+      { "name": "Beurre", "quantity": 20, "unit": "g" },
+      { "name": "Œuf", "quantity": 1, "unit": "pièce" },
+      { "name": "Sucre", "quantity": 20, "unit": "g" },
+      { "name": "Farine", "quantity": 20, "unit": "g" }
+    ],
+    "steps": [
+      "Faire fondre le chocolat et le beurre 40 secondes au micro-ondes dans un mug.",
+      "Ajouter l'œuf, le sucre et la farine, bien fouetter à la fourchette.",
+      "Cuire 50 secondes au micro-ondes à puissance maximale et déguster tiède."
+    ]
+  },
+  {
+    "id": "r-013",
+    "title": "Crêpes légères",
+    "category": "dessert",
+    "difficulty": "facile",
+    "durationMin": 25,
+    "servings": 4,
+    "image": "crepes.png",
+    "ingredients": [
+      { "name": "Farine", "quantity": 250, "unit": "g" },
+      { "name": "Œufs", "quantity": 3, "unit": "pièces" },
+      { "name": "Lait", "quantity": 500, "unit": "ml" },
+      { "name": "Sucre vanillé", "quantity": 1, "unit": "sachet" },
+      { "name": "Beurre fondu", "quantity": 25, "unit": "g" }
+    ],
+    "steps": [
+      "Mélanger la farine et le sucre vanillé dans un saladier.",
+      "Incorporer les œufs un à un puis verser le lait progressivement en fouettant.",
+      "Ajouter le beurre fondu et cuire chaque crêpe 1 minute par face."
+    ]
+  },
+  {
+    "id": "r-014",
+    "title": "Crumble aux pommes",
+    "category": "dessert",
+    "difficulty": "moyen",
+    "durationMin": 40,
+    "servings": 4,
+    "image": "crumble-pommes.png",
+    "ingredients": [
+      { "name": "Pommes", "quantity": 4, "unit": "pièces" },
+      { "name": "Farine", "quantity": 120, "unit": "g" },
+      { "name": "Beurre froid", "quantity": 80, "unit": "g" },
+      { "name": "Cassonade", "quantity": 80, "unit": "g" },
+      { "name": "Cannelle", "quantity": 1, "unit": "c.à.c" }
+    ],
+    "steps": [
+      "Préchauffer le four à 180°C. Couper les pommes en dés et les disposer dans un plat avec la cannelle.",
+      "Sabler la farine, le beurre en dés et la cassonade du bout des doigts.",
+      "Répartir la pâte à crumble sur les pommes et cuire 25 à 30 minutes."
+    ]
+  },
+  {
+    "id": "r-015",
+    "title": "Mousse au chocolat 2 ingrédients",
+    "category": "dessert",
+    "difficulty": "moyen",
+    "durationMin": 15,
+    "servings": 3,
+    "image": "mousse-chocolat.png",
+    "ingredients": [
+      { "name": "Chocolat noir pâtissier", "quantity": 150, "unit": "g" },
+      { "name": "Œufs", "quantity": 4, "unit": "pièces" },
+      { "name": "Sel", "quantity": 1, "unit": "pincée" }
+    ],
+    "steps": [
+      "Faire fondre le chocolat au bain-marie et laisser tiédir.",
+      "Séparer les blancs des jaunes et incorporer les jaunes au chocolat tiède.",
+      "Monter les blancs en neige ferme avec la pincée de sel et les incorporer délicatement.",
+      "Réfrigérer au moins 2 heures avant de servir."
+    ]
+  },
+  {
+    "id": "r-016",
+    "title": "Banana bread moelleux",
+    "category": "dessert",
+    "difficulty": "difficile",
+    "durationMin": 50,
+    "servings": 6,
+    "image": "banana-bread.png",
+    "ingredients": [
+      { "name": "Bananes bien mûres", "quantity": 3, "unit": "pièces" },
+      { "name": "Farine", "quantity": 180, "unit": "g" },
+      { "name": "Œufs", "quantity": 2, "unit": "pièces" },
+      { "name": "Sucre roux", "quantity": 70, "unit": "g" },
+      { "name": "Levure chimique", "quantity": 1, "unit": "sachet" }
+    ],
+    "steps": [
+      "Préchauffer le four à 180°C et écraser les bananes à la fourchette.",
+      "Fouetter les œufs avec le sucre puis ajouter la purée de bananes.",
+      "Incorporer la farine et la levure sans trop travailler la pâte.",
+      "Verser dans un moule à cake et enfourner 35 minutes."
+    ]
+  },
+  {
+    "id": "r-017",
+    "title": "Porridge avoine & miel",
+    "category": "petit-dejeuner",
+    "difficulty": "facile",
+    "durationMin": 8,
+    "servings": 1,
+    "image": "porridge.png",
+    "ingredients": [
+      { "name": "Flocons d'avoine", "quantity": 50, "unit": "g" },
+      { "name": "Lait ou boisson végétale", "quantity": 200, "unit": "ml" },
+      { "name": "Miel", "quantity": 1, "unit": "c.à.s" },
+      { "name": "Banane", "quantity": 0.5, "unit": "pièce" }
+    ],
+    "steps": [
+      "Verser les flocons d'avoine et le lait dans une casserole.",
+      "Cuire à feu doux 5 minutes en remuant jusqu'à consistance crémeuse.",
+      "Servir dans un bol avec le miel et les rondelles de banane."
+    ]
+  },
+  {
+    "id": "r-018",
+    "title": "Pancakes à la banane",
+    "category": "petit-dejeuner",
+    "difficulty": "facile",
+    "durationMin": 15,
+    "servings": 2,
+    "image": "pancakes.png",
+    "ingredients": [
+      { "name": "Banane mûre", "quantity": 1, "unit": "pièce" },
+      { "name": "Œufs", "quantity": 2, "unit": "pièces" },
+      { "name": "Farine", "quantity": 60, "unit": "g" },
+      { "name": "Levure chimique", "quantity": 0.5, "unit": "c.à.c" }
+    ],
+    "steps": [
+      "Écraser la banane et la mélanger aux œufs battus.",
+      "Ajouter la farine et la levure pour obtenir une pâte homogène.",
+      "Cuire des petits tas dans une poêle chaude légèrement huilée 2 minutes par face."
+    ]
+  },
+  {
+    "id": "r-019",
+    "title": "Toast avocat & œuf mollet",
+    "category": "petit-dejeuner",
+    "difficulty": "facile",
+    "durationMin": 12,
+    "servings": 1,
+    "image": "avocado-toast.png",
+    "ingredients": [
+      { "name": "Pain complet", "quantity": 2, "unit": "tranches" },
+      { "name": "Avocat", "quantity": 0.5, "unit": "pièce" },
+      { "name": "Œuf", "quantity": 1, "unit": "pièce" },
+      { "name": "Jus de citron", "quantity": 1, "unit": "c.à.c" }
+    ],
+    "steps": [
+      "Cuire l'œuf 6 minutes dans l'eau bouillante puis le passer sous l'eau froide.",
+      "Faire griller le pain et écraser l'avocat avec le citron, sel et poivre.",
+      "Tartiner l'avocat et déposer l'œuf mollet coupé en deux."
+    ]
+  },
+  {
+    "id": "r-020",
+    "title": "Granola maison à la poêle",
+    "category": "petit-dejeuner",
+    "difficulty": "moyen",
+    "durationMin": 15,
+    "servings": 4,
+    "image": "granola.png",
+    "ingredients": [
+      { "name": "Flocons d'avoine", "quantity": 200, "unit": "g" },
+      { "name": "Miel", "quantity": 3, "unit": "c.à.s" },
+      { "name": "Amandes concassées", "quantity": 50, "unit": "g" },
+      { "name": "Huile neutre", "quantity": 1, "unit": "c.à.s" }
+    ],
+    "steps": [
+      "Mélanger tous les ingrédients dans une grande poêle froide.",
+      "Faire dorer à feu moyen 8 à 10 minutes en remuant constamment.",
+      "Laisser refroidir complètement sur une assiette pour qu'il devienne croustillant."
+    ]
+  },
+  {
+    "id": "r-021",
+    "title": "Pain perdu doré",
+    "category": "petit-dejeuner",
+    "difficulty": "facile",
+    "durationMin": 10,
+    "servings": 2,
+    "image": "pain-perdu.png",
+    "ingredients": [
+      { "name": "Pain rassis", "quantity": 4, "unit": "tranches" },
+      { "name": "Lait", "quantity": 150, "unit": "ml" },
+      { "name": "Œuf", "quantity": 1, "unit": "pièce" },
+      { "name": "Sucre", "quantity": 20, "unit": "g" }
+    ],
+    "steps": [
+      "Fouetter l'œuf, le lait et le sucre dans une assiette creuse.",
+      "Tremper rapidement chaque tranche de pain des deux côtés.",
+      "Faire dorer dans une poêle beurrée 2 minutes par face."
+    ]
+  },
+  {
+    "id": "r-022",
+    "title": "Houmous express",
+    "category": "snack",
+    "difficulty": "facile",
+    "durationMin": 10,
+    "servings": 4,
+    "image": "houmous.png",
+    "ingredients": [
+      { "name": "Pois chiches cuits", "quantity": 250, "unit": "g" },
+      { "name": "Tahini ou purée de sésame", "quantity": 2, "unit": "c.à.s" },
+      { "name": "Citron", "quantity": 1, "unit": "pièce" },
+      { "name": "Ail", "quantity": 1, "unit": "gousse" },
+      { "name": "Huile d'olive", "quantity": 2, "unit": "c.à.s" }
+    ],
+    "steps": [
+      "Égoutter les pois chiches en gardant un peu d'eau de cuisson.",
+      "Mixer les pois chiches avec le tahini, le jus de citron, l'ail et l'huile d'olive.",
+      "Ajuster la texture avec une cuillère d'eau de pois chiches."
+    ]
+  },
+  {
+    "id": "r-023",
+    "title": "Energy balls dattes & cacao",
+    "category": "snack",
+    "difficulty": "facile",
+    "durationMin": 15,
+    "servings": 4,
+    "image": "energy-balls.png",
+    "ingredients": [
+      { "name": "Dattes dénoyautées", "quantity": 150, "unit": "g" },
+      { "name": "Flocons d'avoine", "quantity": 80, "unit": "g" },
+      { "name": "Cacao en poudre", "quantity": 2, "unit": "c.à.s" },
+      { "name": "Beurre de cacahuète", "quantity": 2, "unit": "c.à.s" }
+    ],
+    "steps": [
+      "Mixer les dattes avec les flocons d'avoine, le cacao et le beurre de cacahuète.",
+      "Former des petites boules entre vos paumes.",
+      "Placer 30 minutes au frais avant de déguster."
+    ]
+  },
+  {
+    "id": "r-024",
+    "title": "Quesadillas fromage & haricots",
+    "category": "snack",
+    "difficulty": "facile",
+    "durationMin": 12,
+    "servings": 2,
+    "image": "quesadillas.png",
+    "ingredients": [
+      { "name": "Tortillas de blé", "quantity": 2, "unit": "pièces" },
+      { "name": "Cheddar râpé", "quantity": 80, "unit": "g" },
+      { "name": "Haricots noirs ou rouges", "quantity": 100, "unit": "g" },
+      { "name": "Maïs", "quantity": 50, "unit": "g" }
+    ],
+    "steps": [
+      "Garnir la moitié de chaque tortilla avec le fromage, les haricots et le maïs.",
+      "Replier en demi-lune et faire dorer à sec dans une poêle 2 minutes par face.",
+      "Couper en triangles et servir chaud."
+    ]
+  },
+  {
+    "id": "r-025",
+    "title": "Pois chiches rôtis épicés",
+    "category": "snack",
+    "difficulty": "moyen",
+    "durationMin": 30,
+    "servings": 3,
+    "image": "pois-chiches-rotis.png",
+    "ingredients": [
+      { "name": "Pois chiches cuits", "quantity": 260, "unit": "g" },
+      { "name": "Huile d'olive", "quantity": 1, "unit": "c.à.s" },
+      { "name": "Paprika fumé", "quantity": 1, "unit": "c.à.c" },
+      { "name": "Cumin", "quantity": 0.5, "unit": "c.à.c" }
+    ],
+    "steps": [
+      "Préchauffer le four à 200°C et bien sécher les pois chiches dans un torchon.",
+      "Les mélanger avec l'huile d'olive, le paprika, le cumin et du sel.",
+      "Étaler sur une plaque et enfourner 25 minutes en secouant à mi-cuisson."
+    ]
+  }
+]
