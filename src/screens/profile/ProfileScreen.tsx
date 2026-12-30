@@ -1,7 +1,23 @@
 import React from 'react';
-import { Alert, StyleSheet, Switch, View } from 'react-native';
+import {
+  Alert,
+  Platform,
+  StyleSheet,
+  Switch,
+  View,
+} from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { LogOut, Moon, Sun, Trash2 } from 'lucide-react-native';
+import {
+  AlertTriangle,
+  BookOpen,
+  ChefHat,
+  Heart,
+  LogOut,
+  Moon,
+  Star,
+  Sun,
+  Trash2,
+} from 'lucide-react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { AppButton } from '@/components/atoms/AppButton';
 import { AppText } from '@/components/atoms/AppText';
@@ -17,6 +33,20 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useTheme } from '@/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Profile'>;
+
+function getInitials(name?: string): string {
+  if (!name) {
+    return 'CN';
+  }
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) {
+    return 'CN';
+  }
+  if (parts.length === 1) {
+    return (parts[0] ?? 'CN').slice(0, 2).toUpperCase();
+  }
+  return `${parts[0]?.[0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`.toUpperCase();
+}
 
 export function ProfileScreen({ navigation }: Props) {
   const { colors, isDark, toggleTheme, radius, spacing } = useTheme();
@@ -55,166 +85,262 @@ export function ProfileScreen({ navigation }: Props) {
     );
   };
 
+  const cardShadow = !isDark
+    ? Platform.select({
+        ios: {
+          shadowColor: '#1F1A17',
+          shadowOffset: { width: 0, height: 3 },
+          shadowOpacity: 0.05,
+          shadowRadius: 10,
+        },
+        android: {
+          elevation: 1,
+        },
+      })
+    : undefined;
+
+  const statItems = [
+    {
+      key: 'favorites',
+      label: 'Favoris',
+      value: String(favoriteIds.length),
+      color: colors.danger,
+      icon: <Heart size={18} color={colors.danger} fill={colors.danger} />,
+    },
+    {
+      key: 'custom',
+      label: 'Recettes créées',
+      value: String(customRecipes.length),
+      color: colors.primary,
+      icon: <ChefHat size={18} color={colors.primary} />,
+    },
+    {
+      key: 'journal',
+      label: 'Plats réalisés',
+      value: String(totalEntries),
+      color: colors.success,
+      icon: <BookOpen size={18} color={colors.success} />,
+    },
+    {
+      key: 'rating',
+      label: 'Note moyenne',
+      value: averageRating > 0 ? `${averageRating}/5` : '—',
+      color: colors.accent,
+      icon: <Star size={18} color={colors.accent} fill={colors.accent} />,
+    },
+  ];
+
   return (
-    <AppLayout title="Profil" onBack={() => navigation.goBack()} scrollable>
-      <View style={{ padding: spacing.md, gap: spacing.md }}>
+    <AppLayout
+      title="Profil"
+      onBack={() => navigation.goBack()}
+      scrollable
+      edges={['top', 'bottom', 'left', 'right']}
+    >
+      <View
+        style={{
+          padding: spacing.md,
+          paddingBottom: spacing.xl,
+          gap: spacing.lg,
+        }}
+      >
+        {/* User Identity Hero Card */}
         <View
           style={[
-            styles.card,
+            styles.profileCard,
+            cardShadow,
             {
               backgroundColor: colors.surface,
               borderColor: colors.border,
               borderRadius: radius.lg,
-              padding: spacing.md,
+              padding: spacing.md + 4,
             },
           ]}
         >
-          <AppText variant="h2">{currentUser?.name ?? 'Étudiant'}</AppText>
-          <AppText variant="body" color={colors.textSecondary}>
-            {currentUser?.email ?? ''}
-          </AppText>
-        </View>
+          <View
+            style={[
+              styles.avatarCircle,
+              {
+                backgroundColor: colors.primary,
+                borderRadius: radius.full,
+              },
+            ]}
+          >
+            <AppText variant="h2" color={colors.primaryText}>
+              {getInitials(currentUser?.name)}
+            </AppText>
+          </View>
 
-        <View style={[styles.statsGrid, { gap: spacing.sm }]}>
-          <View
-            style={[
-              styles.statCard,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
-                borderRadius: radius.md,
-                padding: spacing.md,
-              },
-            ]}
-          >
-            <AppText variant="h1" color={colors.primary}>
-              {favoriteIds.length}
+          <View style={styles.identityCol}>
+            <AppText variant="h2" numberOfLines={1}>
+              {currentUser?.name ?? 'Étudiant'}
             </AppText>
-            <AppText variant="caption" color={colors.textSecondary}>
-              Favoris
-            </AppText>
-          </View>
-          <View
-            style={[
-              styles.statCard,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
-                borderRadius: radius.md,
-                padding: spacing.md,
-              },
-            ]}
-          >
-            <AppText variant="h1" color={colors.primary}>
-              {customRecipes.length}
-            </AppText>
-            <AppText variant="caption" color={colors.textSecondary}>
-              Recettes créées
-            </AppText>
-          </View>
-          <View
-            style={[
-              styles.statCard,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
-                borderRadius: radius.md,
-                padding: spacing.md,
-              },
-            ]}
-          >
-            <AppText variant="h1" color={colors.success}>
-              {totalEntries}
-            </AppText>
-            <AppText variant="caption" color={colors.textSecondary}>
-              Plats réalisés
-            </AppText>
-          </View>
-          <View
-            style={[
-              styles.statCard,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
-                borderRadius: radius.md,
-                padding: spacing.md,
-              },
-            ]}
-          >
-            <AppText variant="h1" color={colors.accent}>
-              {averageRating > 0 ? `${averageRating}/5` : '—'}
-            </AppText>
-            <AppText variant="caption" color={colors.textSecondary}>
-              Note moyenne
+            <AppText
+              variant="body"
+              color={colors.textSecondary}
+              numberOfLines={1}
+            >
+              {currentUser?.email ?? ''}
             </AppText>
           </View>
         </View>
 
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              borderRadius: radius.lg,
-              padding: spacing.md,
-              gap: spacing.md,
-            },
-          ]}
-        >
-          <View style={styles.settingRow}>
-            <View style={styles.settingLabel}>
-              {isDark ? (
-                <Moon size={20} color={colors.accent} />
-              ) : (
-                <Sun size={20} color={colors.accent} />
-              )}
-              <AppText variant="bodyBold" style={{ marginLeft: spacing.sm }}>
-                Thème sombre
-              </AppText>
+        {/* Stats 2x2 Grid */}
+        <View style={{ gap: spacing.sm }}>
+          <AppText variant="h3">Mon activité</AppText>
+          <View style={[styles.statsGrid, { gap: spacing.sm + 2 }]}>
+            {statItems.map((item) => (
+              <View
+                key={item.key}
+                style={[
+                  styles.statCard,
+                  cardShadow,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                    borderRadius: radius.lg,
+                    padding: spacing.md,
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.statIconWrap,
+                    {
+                      backgroundColor: colors.surfaceAlt,
+                      borderRadius: radius.md,
+                    },
+                  ]}
+                >
+                  {item.icon}
+                </View>
+                <AppText
+                  variant="h1"
+                  color={colors.text}
+                  style={{ marginTop: spacing.sm }}
+                >
+                  {item.value}
+                </AppText>
+                <AppText variant="caption" color={colors.textSecondary}>
+                  {item.label}
+                </AppText>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* Preferences Card */}
+        <View style={{ gap: spacing.sm }}>
+          <AppText variant="h3">Préférences</AppText>
+          <View
+            style={[
+              styles.card,
+              cardShadow,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderRadius: radius.lg,
+                padding: spacing.md,
+                gap: spacing.md,
+              },
+            ]}
+          >
+            <View style={styles.settingRow}>
+              <View
+                style={[
+                  styles.settingIconBox,
+                  {
+                    backgroundColor: colors.surfaceAlt,
+                    borderRadius: radius.md,
+                  },
+                ]}
+              >
+                {isDark ? (
+                  <Moon size={19} color={colors.accent} />
+                ) : (
+                  <Sun size={19} color={colors.accent} />
+                )}
+              </View>
+              <View style={styles.settingTextCol}>
+                <AppText variant="bodyBold">Thème sombre</AppText>
+                <AppText variant="caption" color={colors.textSecondary}>
+                  Adapte l&apos;apparence de toute l&apos;application
+                </AppText>
+              </View>
+              <Switch
+                value={isDark}
+                onValueChange={toggleTheme}
+                trackColor={{ false: colors.border, true: colors.primary }}
+              />
             </View>
-            <Switch value={isDark} onValueChange={toggleTheme} />
-          </View>
 
-          <Divider />
+            <Divider />
 
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextCol}>
-              <AppText variant="bodyBold">Simuler des erreurs</AppText>
-              <AppText variant="caption" color={colors.textSecondary}>
-                Fait échouer 1 requête sur 3 du catalogue (mode dev)
-              </AppText>
+            <View style={styles.settingRow}>
+              <View
+                style={[
+                  styles.settingIconBox,
+                  {
+                    backgroundColor: colors.surfaceAlt,
+                    borderRadius: radius.md,
+                  },
+                ]}
+              >
+                <AlertTriangle size={19} color={colors.warning} />
+              </View>
+              <View style={styles.settingTextCol}>
+                <AppText variant="bodyBold">Simuler des erreurs</AppText>
+                <AppText variant="caption" color={colors.textSecondary}>
+                  Fait échouer 1 requête sur 3 du catalogue (mode démo)
+                </AppText>
+              </View>
+              <Switch
+                value={simulateErrors}
+                onValueChange={toggleSimulateErrors}
+                trackColor={{ false: colors.border, true: colors.primary }}
+              />
             </View>
-            <Switch
-              value={simulateErrors}
-              onValueChange={toggleSimulateErrors}
-            />
           </View>
         </View>
 
-        <AppButton
-          title="Se déconnecter"
-          variant="outline"
-          leftIcon={<LogOut size={18} color={colors.text} />}
-          onPress={logout}
-          fullWidth
-        />
+        {/* Account Actions */}
+        <View style={{ gap: spacing.sm + 2 }}>
+          <AppButton
+            title="Se déconnecter"
+            variant="outline"
+            leftIcon={<LogOut size={18} color={colors.text} />}
+            onPress={logout}
+            fullWidth
+          />
 
-        <AppButton
-          title="Supprimer mon compte"
-          variant="danger"
-          leftIcon={<Trash2 size={18} color={colors.primaryText} />}
-          onPress={handleDeleteAccount}
-          fullWidth
-        />
+          <AppButton
+            title="Supprimer mon compte"
+            variant="danger"
+            leftIcon={<Trash2 size={18} color={colors.primaryText} />}
+            onPress={handleDeleteAccount}
+            fullWidth
+          />
+        </View>
       </View>
     </AppLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  profileCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
     borderWidth: 1,
+    gap: 16,
+  },
+  avatarCircle: {
+    width: 60,
+    height: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  identityCol: {
+    flex: 1,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -223,19 +349,28 @@ const styles = StyleSheet.create({
   statCard: {
     width: '48%',
     borderWidth: 1,
+  },
+  statIconWrap: {
+    width: 36,
+    height: 36,
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  card: {
+    borderWidth: 1,
   },
   settingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 12,
   },
-  settingLabel: {
-    flexDirection: 'row',
+  settingIconBox: {
+    width: 38,
+    height: 38,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   settingTextCol: {
     flex: 1,
-    paddingRight: 12,
   },
 });

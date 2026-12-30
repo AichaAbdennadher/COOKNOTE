@@ -1,8 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Alert,
+  Linking,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   Camera,
+  CommonResolutions,
   useCameraDevice,
   useCameraPermission,
   usePhotoOutput,
@@ -25,10 +34,16 @@ type Props = NativeStackScreenProps<RootStackParamList, 'CameraCaptureModal'>;
 export function CameraCaptureModal({ route, navigation }: Props) {
   const { callbackId } = route.params;
   const { colors, spacing } = useTheme();
+  const isFocused = useIsFocused();
   const device = useCameraDevice('back');
   const { hasPermission, canRequestPermission, requestPermission } =
     useCameraPermission();
-  const photoOutput = usePhotoOutput({ qualityPrioritization: 'balanced' });
+  const photoOutput = usePhotoOutput({
+    targetResolution: CommonResolutions.HD_4_3,
+    qualityPrioritization: 'balanced',
+    quality: 0.85,
+  });
+  const outputs = useMemo(() => [photoOutput], [photoOutput]);
   const [capturing, setCapturing] = useState(false);
 
   useEffect(() => {
@@ -39,6 +54,13 @@ export function CameraCaptureModal({ route, navigation }: Props) {
       clearModalCallback(callbackId);
     };
   }, [callbackId, canRequestPermission, hasPermission, requestPermission]);
+
+  const handleCameraError = useCallback((error: Error) => {
+    // Prevent transient CameraX stream reconfiguration errors from triggering a RedBox
+    if (__DEV__) {
+      console.warn('[CameraCaptureModal]', error.message);
+    }
+  }, []);
 
   const handleCapture = async () => {
     if (capturing) {
@@ -107,8 +129,10 @@ export function CameraCaptureModal({ route, navigation }: Props) {
       <Camera
         style={StyleSheet.absoluteFill}
         device={device}
-        outputs={[photoOutput]}
-        isActive
+        outputs={outputs}
+        isActive={isFocused}
+        implementationMode={Platform.OS === 'android' ? 'compatible' : undefined}
+        onError={handleCameraError}
       />
 
       <View style={[styles.topBar, { padding: spacing.md }]}>
