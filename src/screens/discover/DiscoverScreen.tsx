@@ -1,18 +1,24 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { RefreshCw, Sparkles } from 'lucide-react-native';
+import { User, X } from 'lucide-react-native';
 import { useShallow } from 'zustand/react/shallow';
-import { AppButton } from '@/components/atoms/AppButton';
 import { AppText } from '@/components/atoms/AppText';
+import { DailyRecipeHero } from '@/components/molecules/DailyRecipeHero';
+import {
+  DiscoverFilterModal,
+} from '@/components/molecules/DiscoverFilterModal';
+import {
+  CategoryGridSkeleton,
+  DailyRecipeSkeleton,
+} from '@/components/molecules/DiscoverSkeleton';
 import { ErrorState } from '@/components/molecules/ErrorState';
-import { RecipeCard } from '@/components/molecules/RecipeCard';
 import { SearchBar } from '@/components/molecules/SearchBar';
 import { CategoryGrid } from '@/components/organisms/CategoryGrid';
 import { RecipeList } from '@/components/organisms/RecipeList';
@@ -22,26 +28,21 @@ import {
   useUserFavorites,
 } from '@/hooks/useCurrentUserData';
 import { useDebounce } from '@/hooks/useDebounce';
-import type { DiscoverStackParamList, RootStackParamList } from '@/navigation/types';
+import type {
+  DiscoverStackParamList,
+  RootStackParamList,
+} from '@/navigation/types';
 import { useFavoritesStore } from '@/store/useFavoritesStore';
 import { useRecipesStore } from '@/store/useRecipesStore';
 import { useTheme } from '@/theme';
 import {
   CATEGORIES,
-  DIFFICULTIES,
   DIFFICULTY_LABELS,
   type Category,
   type Difficulty,
 } from '@/types';
 
 type Props = NativeStackScreenProps<DiscoverStackParamList, 'DiscoverHome'>;
-
-const DURATION_OPTIONS: Array<{ label: string; maxMin: number | null }> = [
-  { label: 'Toutes durées', maxMin: null },
-  { label: '≤ 15 min', maxMin: 15 },
-  { label: '≤ 30 min', maxMin: 30 },
-  { label: '≤ 45 min', maxMin: 45 },
-];
 
 function normalize(text: string): string {
   return text
@@ -52,6 +53,10 @@ function normalize(text: string): string {
 
 export function DiscoverScreen({ navigation }: Props) {
   const { colors, radius, spacing } = useTheme();
+  const { width } = useWindowDimensions();
+  const isNarrow = width < 360;
+  const horizontalPadding = isNarrow ? spacing.md : spacing.md + 4;
+
   const userId = useCurrentUserId();
   const favoriteIds = useUserFavorites();
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
@@ -83,6 +88,7 @@ export function DiscoverScreen({ navigation }: Props) {
   const [selectedDifficulty, setSelectedDifficulty] =
     useState<Difficulty | null>(null);
   const [maxDuration, setMaxDuration] = useState<number | null>(null);
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
 
   useEffect(() => {
     if (catalog.length === 0) {
@@ -93,18 +99,24 @@ export function DiscoverScreen({ navigation }: Props) {
     }
   }, [catalog.length, dailyRecipe, fetchCatalog, fetchDailyRecipe]);
 
-  const categoryCounts = useMemo(() => {
+  const { categoryCounts, categoryImages } = useMemo(() => {
     const counts: Partial<Record<Category, number>> = {};
+    const images: Partial<Record<Category, string>> = {};
     for (const cat of CATEGORIES) {
-      counts[cat] = catalog.filter((r) => r.category === cat).length;
+      const catRecipes = catalog.filter((r) => r.category === cat);
+      counts[cat] = catRecipes.length;
+      if (catRecipes[0]?.image) {
+        images[cat] = catRecipes[0].image;
+      }
     }
-    return counts;
+    return { categoryCounts: counts, categoryImages: images };
   }, [catalog]);
 
+  const activeFiltersCount =
+    (selectedDifficulty !== null ? 1 : 0) + (maxDuration !== null ? 1 : 0);
+
   const isFiltering =
-    debouncedQuery.trim().length > 0 ||
-    selectedDifficulty !== null ||
-    maxDuration !== null;
+    debouncedQuery.trim().length > 0 || activeFiltersCount > 0;
 
   const filteredRecipes = useMemo(() => {
     const q = normalize(debouncedQuery.trim());
@@ -128,111 +140,171 @@ export function DiscoverScreen({ navigation }: Props) {
     });
   }, [catalog, debouncedQuery, selectedDifficulty, maxDuration]);
 
+  const handleResetFilters = () => {
+    setSelectedDifficulty(null);
+    setMaxDuration(null);
+  };
+
+  const handleResetAll = () => {
+    setSearchText('');
+    handleResetFilters();
+  };
+
   const openProfile = () => {
     const parent = navigation.getParent()?.getParent();
     if (parent) {
-      (parent as { navigate: (name: keyof RootStackParamList) => void }).navigate(
-        'Profile',
-      );
+      (
+        parent as { navigate: (name: keyof RootStackParamList) => void }
+      ).navigate('Profile');
     }
   };
 
-  const renderFilters = (
-    <View style={{ gap: spacing.sm }}>
-      <SearchBar value={searchText} onChangeText={setSearchText} />
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: spacing.xs }}
-      >
-        <Pressable
-          onPress={() => setSelectedDifficulty(null)}
-          style={[
-            styles.chip,
-            {
-              backgroundColor:
-                selectedDifficulty === null ? colors.primary : colors.surface,
-              borderColor:
-                selectedDifficulty === null ? colors.primary : colors.border,
-              borderRadius: radius.full,
-            },
-          ]}
+  const renderHeader = (
+    <View
+      style={[
+        styles.header,
+        {
+          paddingHorizontal: horizontalPadding,
+          paddingTop: spacing.sm + 4,
+          paddingBottom: spacing.sm,
+        },
+      ]}
+    >
+      <View style={styles.headerTextCol}>
+        <AppText variant={isNarrow ? 'h1' : 'display'}>Découvrir</AppText>
+        <AppText
+          variant="caption"
+          color={colors.textSecondary}
+          style={{ marginTop: 2 }}
         >
-          <AppText
-            variant="caption"
-            color={
-              selectedDifficulty === null ? colors.primaryText : colors.text
-            }
-          >
-            Toutes difficultés
-          </AppText>
-        </Pressable>
-        {DIFFICULTIES.map((diff) => {
-          const active = selectedDifficulty === diff;
-          return (
-            <Pressable
-              key={diff}
-              onPress={() => setSelectedDifficulty(active ? null : diff)}
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: active ? colors.primary : colors.surface,
-                  borderColor: active ? colors.primary : colors.border,
-                  borderRadius: radius.full,
-                },
-              ]}
-            >
-              <AppText
-                variant="caption"
-                color={active ? colors.primaryText : colors.text}
-              >
-                {DIFFICULTY_LABELS[diff]}
-              </AppText>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+          Des idées simples et gourmandes pour aujourd&apos;hui
+        </AppText>
+      </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: spacing.xs }}
+      <Pressable
+        onPress={openProfile}
+        accessibilityRole="button"
+        accessibilityLabel="Ouvrir le profil"
+        hitSlop={8}
+        style={({ pressed }) => [
+          styles.profileButton,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            borderRadius: radius.full,
+            opacity: pressed ? 0.75 : 1,
+          },
+        ]}
       >
-        {DURATION_OPTIONS.map((opt) => {
-          const active = maxDuration === opt.maxMin;
-          return (
+        <User size={20} color={colors.text} />
+      </Pressable>
+    </View>
+  );
+
+  const renderSearchAndActiveFilters = (
+    <View style={{ gap: spacing.sm }}>
+      <SearchBar
+        value={searchText}
+        onChangeText={setSearchText}
+        onFilterPress={() => setFilterModalVisible(true)}
+        activeFiltersCount={activeFiltersCount}
+      />
+
+      {activeFiltersCount > 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.activeFiltersRow}
+        >
+          {selectedDifficulty ? (
             <Pressable
-              key={opt.label}
-              onPress={() => setMaxDuration(opt.maxMin)}
+              onPress={() => setSelectedDifficulty(null)}
+              accessibilityRole="button"
+              accessibilityLabel={`Retirer le filtre ${DIFFICULTY_LABELS[selectedDifficulty]}`}
               style={[
-                styles.chip,
+                styles.activeChip,
                 {
-                  backgroundColor: active ? colors.accent : colors.surface,
-                  borderColor: active ? colors.accent : colors.border,
+                  backgroundColor: colors.surfaceAlt,
+                  borderColor: colors.primary,
                   borderRadius: radius.full,
                 },
               ]}
             >
-              <AppText
-                variant="caption"
-                color={active ? '#1F1A17' : colors.text}
-              >
-                {opt.label}
+              <AppText variant="label" color={colors.primary}>
+                {DIFFICULTY_LABELS[selectedDifficulty]}
               </AppText>
+              <X size={13} color={colors.primary} />
             </Pressable>
-          );
-        })}
-      </ScrollView>
+          ) : null}
+
+          {maxDuration !== null ? (
+            <Pressable
+              onPress={() => setMaxDuration(null)}
+              accessibilityRole="button"
+              accessibilityLabel={`Retirer le filtre durée ${maxDuration} minutes`}
+              style={[
+                styles.activeChip,
+                {
+                  backgroundColor: colors.surfaceAlt,
+                  borderColor: colors.primary,
+                  borderRadius: radius.full,
+                },
+              ]}
+            >
+              <AppText variant="label" color={colors.primary}>
+                ≤ {maxDuration} min
+              </AppText>
+              <X size={13} color={colors.primary} />
+            </Pressable>
+          ) : null}
+
+          <Pressable
+            onPress={handleResetFilters}
+            accessibilityRole="button"
+            hitSlop={8}
+            style={styles.resetLink}
+          >
+            <AppText variant="caption" color={colors.textSecondary}>
+              Réinitialiser
+            </AppText>
+          </Pressable>
+        </ScrollView>
+      ) : null}
     </View>
+  );
+
+  const filterModal = (
+    <DiscoverFilterModal
+      visible={filterModalVisible}
+      onClose={() => setFilterModalVisible(false)}
+      selectedDifficulty={selectedDifficulty}
+      onSelectDifficulty={setSelectedDifficulty}
+      maxDuration={maxDuration}
+      onSelectMaxDuration={setMaxDuration}
+      onReset={handleResetFilters}
+      resultsCount={filteredRecipes.length}
+    />
   );
 
   if (isFiltering) {
     return (
-      <AppLayout title="Découvrir" onProfilePress={openProfile}>
-        <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
-          {renderFilters}
+      <AppLayout>
+        {renderHeader}
+        <View
+          style={{
+            paddingHorizontal: horizontalPadding,
+            paddingBottom: spacing.sm,
+          }}
+        >
+          {renderSearchAndActiveFilters}
+          <View style={[styles.resultsBar, { marginTop: spacing.sm + 2 }]}>
+            <AppText variant="label" color={colors.textSecondary}>
+              {filteredRecipes.length}{' '}
+              {filteredRecipes.length > 1 ? 'RECETTES TROUVÉES' : 'RECETTE TROUVÉE'}
+            </AppText>
+          </View>
         </View>
+
         <RecipeList
           recipes={filteredRecipes}
           isLoading={status === 'loading'}
@@ -245,68 +317,73 @@ export function DiscoverScreen({ navigation }: Props) {
           onToggleFavorite={
             userId ? (id) => toggleFavorite(userId, id) : undefined
           }
+          emptyTitle="Aucune recette trouvée"
+          emptyDescription="Essayez de modifier votre recherche ou de réinitialiser les filtres."
+          emptyActionLabel="Réinitialiser les filtres"
+          onEmptyAction={handleResetAll}
         />
+        {filterModal}
       </AppLayout>
     );
   }
 
   return (
-    <AppLayout title="Découvrir" onProfilePress={openProfile} scrollable>
-      <View style={{ padding: spacing.md, gap: spacing.lg }}>
-        {renderFilters}
+    <AppLayout scrollable>
+      {renderHeader}
 
-        <View>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionTitleRow}>
-              <Sparkles size={20} color={colors.accent} />
-              <AppText variant="h2" style={{ marginLeft: spacing.xs }}>
-                Recette du jour
-              </AppText>
-            </View>
-            <AppButton
-              title="Autre"
-              variant="secondary"
-              leftIcon={<RefreshCw size={15} color={colors.primary} />}
-              onPress={fetchDailyRecipe}
-              loading={dailyStatus === 'loading'}
+      <View
+        style={{
+          paddingHorizontal: horizontalPadding,
+          paddingTop: spacing.xs,
+          paddingBottom: spacing.xl,
+          gap: spacing.lg + 4,
+        }}
+      >
+        {renderSearchAndActiveFilters}
+
+        <View style={{ gap: spacing.sm + 2 }}>
+          {dailyStatus === 'loading' && !dailyRecipe ? (
+            <DailyRecipeSkeleton />
+          ) : dailyError ? (
+            <ErrorState message={dailyError} onRetry={fetchDailyRecipe} />
+          ) : dailyRecipe ? (
+            <DailyRecipeHero
+              recipe={dailyRecipe}
+              isFavorite={favoriteIds.includes(dailyRecipe.id)}
+              isShuffling={dailyStatus === 'loading'}
+              onPress={() =>
+                navigation.navigate('RecipeDetail', {
+                  recipeId: dailyRecipe.id,
+                })
+              }
+              onShuffle={fetchDailyRecipe}
+              onToggleFavorite={
+                userId
+                  ? () => toggleFavorite(userId, dailyRecipe.id)
+                  : undefined
+              }
             />
-          </View>
-
-          <View style={{ marginTop: spacing.sm }}>
-            {dailyStatus === 'loading' && !dailyRecipe ? (
-              <ActivityIndicator size="large" color={colors.primary} />
-            ) : dailyError && !dailyRecipe ? (
-              <ErrorState message={dailyError} onRetry={fetchDailyRecipe} />
-            ) : dailyRecipe ? (
-              <RecipeCard
-                recipe={dailyRecipe}
-                isFavorite={favoriteIds.includes(dailyRecipe.id)}
-                onPress={() =>
-                  navigation.navigate('RecipeDetail', {
-                    recipeId: dailyRecipe.id,
-                  })
-                }
-                onToggleFavorite={
-                  userId
-                    ? () => toggleFavorite(userId, dailyRecipe.id)
-                    : undefined
-                }
-              />
-            ) : null}
-          </View>
+          ) : null}
         </View>
 
-        <View>
-          <AppText variant="h2" style={{ marginBottom: spacing.sm }}>
-            Catégories
-          </AppText>
+        <View style={{ gap: spacing.sm + 4 }}>
+          <View style={styles.sectionHeader}>
+            <AppText variant="h2">Explorer les catégories</AppText>
+            {catalog.length > 0 ? (
+              <AppText variant="caption" color={colors.textMuted}>
+                {catalog.length} recettes
+              </AppText>
+            ) : null}
+          </View>
+
           {status === 'loading' && catalog.length === 0 ? (
-            <ActivityIndicator size="large" color={colors.primary} />
+            <CategoryGridSkeleton />
           ) : error && catalog.length === 0 ? (
             <ErrorState message={error} onRetry={fetchCatalog} />
           ) : (
             <CategoryGrid
               counts={categoryCounts}
+              categoryImages={categoryImages}
               onSelectCategory={(cat) =>
                 navigation.navigate('CategoryRecipes', { category: cat })
               }
@@ -314,23 +391,54 @@ export function DiscoverScreen({ navigation }: Props) {
           )}
         </View>
       </View>
+
+      {filterModal}
     </AppLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  chip: {
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  headerTextCol: {
+    flex: 1,
+  },
+  profileButton: {
+    width: 44,
+    height: 44,
     borderWidth: 1,
-    paddingHorizontal: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activeFiltersRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  activeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    gap: 6,
+  },
+  resetLink: {
+    paddingHorizontal: 6,
     paddingVertical: 6,
   },
-  sectionHeader: {
+  resultsBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  sectionTitleRow: {
+  sectionHeader: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
   },
 });

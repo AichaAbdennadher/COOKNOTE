@@ -9,7 +9,12 @@ const Stack = createNativeStackNavigator<DiscoverStackParamList>();
 
 export function DiscoverStack() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        animation: 'slide_from_right',
+      }}
+    >
       <Stack.Screen name="DiscoverHome" component={DiscoverScreen} />
       <Stack.Screen name="CategoryRecipes" component={CategoryRecipesScreen} />
       <Stack.Screen name="RecipeDetail" component={RecipeDetailScreen} />

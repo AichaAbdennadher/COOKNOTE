@@ -1,6 +1,7 @@
 import React, { type ReactElement } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { UtensilsCrossed } from 'lucide-react-native';
+import { RecipeListSkeleton } from '@/components/molecules/DiscoverSkeleton';
 import { EmptyState } from '@/components/molecules/EmptyState';
 import { ErrorState } from '@/components/molecules/ErrorState';
 import { RecipeCard } from '@/components/molecules/RecipeCard';
@@ -17,6 +18,8 @@ export interface RecipeListProps {
   onToggleFavorite?: (recipeId: string) => void;
   emptyTitle?: string;
   emptyDescription?: string;
+  emptyActionLabel?: string;
+  onEmptyAction?: () => void;
   ListHeaderComponent?: ReactElement;
 }
 
@@ -29,16 +32,18 @@ export function RecipeList({
   onSelectRecipe,
   onToggleFavorite,
   emptyTitle = 'Aucune recette trouvée',
-  emptyDescription = 'Essayez de modifier vos filtres ou votre recherche.',
+  emptyDescription = 'Essayez de modifier votre recherche ou vos filtres.',
+  emptyActionLabel,
+  onEmptyAction,
   ListHeaderComponent,
 }: RecipeListProps) {
   const { colors, spacing } = useTheme();
 
   if (isLoading && recipes.length === 0) {
     return (
-      <View style={styles.centered}>
+      <View style={styles.flex}>
         {ListHeaderComponent}
-        <ActivityIndicator size="large" color={colors.primary} />
+        <RecipeListSkeleton count={4} />
       </View>
     );
   }
@@ -61,6 +66,9 @@ export function RecipeList({
         styles.content,
         { paddingHorizontal: spacing.md, paddingBottom: spacing.xl },
       ]}
+      initialNumToRender={8}
+      maxToRenderPerBatch={8}
+      windowSize={7}
       renderItem={({ item }) => (
         <RecipeCard
           recipe={item}
@@ -73,9 +81,11 @@ export function RecipeList({
       )}
       ListEmptyComponent={
         <EmptyState
-          icon={<UtensilsCrossed size={38} color={colors.textMuted} />}
+          icon={<UtensilsCrossed size={36} color={colors.textMuted} />}
           title={emptyTitle}
           description={emptyDescription}
+          actionLabel={emptyActionLabel}
+          onAction={onEmptyAction}
         />
       }
       showsVerticalScrollIndicator={false}
@@ -86,11 +96,6 @@ export function RecipeList({
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-  },
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   content: {
     paddingTop: 8,

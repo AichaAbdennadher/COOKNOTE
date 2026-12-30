@@ -517,5 +517,106 @@
       "Les mélanger avec l'huile d'olive, le paprika, le cumin et du sel.",
       "Étaler sur une plaque et enfourner 25 minutes en secouant à mi-cuisson."
     ]
+  },
+  {
+    "id": "r-026",
+    "title": "Smoothie kiwi & banane",
+    "category": "boisson",
+    "difficulty": "facile",
+    "durationMin": 5,
+    "servings": 2,
+    "image": "smoothie-fruits-rouges.png",
+    "ingredients": [
+      { "name": "Kiwis", "quantity": 2, "unit": "pièces" },
+      { "name": "Banane", "quantity": 1, "unit": "pièce" },
+      { "name": "Yaourt nature", "quantity": 125, "unit": "g" },
+      { "name": "Miel", "quantity": 1, "unit": "c.à.c" },
+      { "name": "Feuilles de menthe", "quantity": 4, "unit": "feuilles" }
+    ],
+    "steps": [
+      "Éplucher les kiwis et la banane, puis les couper en rondelles.",
+      "Mixer avec le yaourt, le miel et la menthe jusqu'à obtenir une texture lisse.",
+      "Servir bien frais dans deux grands verres."
+    ]
+  },
+  {
+    "id": "r-027",
+    "title": "Chocolat chaud onctueux",
+    "category": "boisson",
+    "difficulty": "facile",
+    "durationMin": 8,
+    "servings": 2,
+    "image": "chocolat-chaud.png",
+    "ingredients": [
+      { "name": "Lait", "quantity": 400, "unit": "ml" },
+      { "name": "Chocolat noir", "quantity": 80, "unit": "g" },
+      { "name": "Sucre", "quantity": 1, "unit": "c.à.c" },
+      { "name": "Cannelle", "quantity": 1, "unit": "pincée" }
+    ],
+    "steps": [
+      "Faire chauffer le lait à feu doux dans une casserole sans le faire bouillir.",
+      "Ajouter le chocolat noir cassé en morceaux et fouetter jusqu'à ce qu'il fonde.",
+      "Incorporer le sucre et la cannelle, puis servir aussitôt."
+    ]
+  },
+  {
+    "id": "r-028",
+    "title": "Citronnade maison à la menthe",
+    "category": "boisson",
+    "difficulty": "facile",
+    "durationMin": 10,
+    "servings": 4,
+    "image": "citronnade-menthe.png",
+    "ingredients": [
+      { "name": "Citrons jaunes", "quantity": 3, "unit": "pièces" },
+      { "name": "Eau fraîche", "quantity": 800, "unit": "ml" },
+      { "name": "Sucre de canne", "quantity": 3, "unit": "c.à.s" },
+      { "name": "Menthe fraîche", "quantity": 8, "unit": "feuilles" }
+    ],
+    "steps": [
+      "Presser le jus des citrons et le verser dans une carafe.",
+      "Ajouter le sucre de canne et bien mélanger pour le dissoudre.",
+      "Compléter avec l'eau fraîche, des glaçons et les feuilles de menthe."
+    ]
+  },
+  {
+    "id": "r-029",
+    "title": "Café glacé vanille",
+    "category": "boisson",
+    "difficulty": "facile",
+    "durationMin": 5,
+    "servings": 1,
+    "image": "cafe-glace.png",
+    "ingredients": [
+      { "name": "Expresso chaud", "quantity": 60, "unit": "ml" },
+      { "name": "Glace vanille", "quantity": 1, "unit": "boule" },
+      { "name": "Lait froid", "quantity": 100, "unit": "ml" }
+    ],
+    "steps": [
+      "Déposer la boule de glace à la vanille dans une grande tasse ou un verre.",
+      "Verser l'expresso chaud par-dessus, puis ajouter le lait froid selon votre goût.",
+      "Déguster immédiatement avec une cuillère."
+    ]
+  },
+  {
+    "id": "r-030",
+    "title": "Lassi mangue express",
+    "category": "boisson",
+    "difficulty": "facile",
+    "durationMin": 5,
+    "servings": 2,
+    "image": "lassi-mangue.png",
+    "ingredients": [
+      { "name": "Mangue mûre", "quantity": 200, "unit": "g" },
+      { "name": "Yaourt brassé", "quantity": 250, "unit": "g" },
+      { "name": "Lait", "quantity": 100, "unit": "ml" },
+      { "name": "Miel", "quantity": 1, "unit": "c.à.s" },
+      { "name": "Cardamome moulue", "quantity": 1, "unit": "pincée" }
+    ],
+    "steps": [
+      "Couper la chair de la mangue en dés.",
+      "Mixer la mangue avec le yaourt, le lait, le miel et la cardamome.",
+      "Servir bien frais dans deux verres."
+    ]
   }
 ]
