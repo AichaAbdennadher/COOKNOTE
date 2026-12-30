@@ -1,3 +1,4 @@
 <resources>
-    <color name="bootsplash_background">#fff8f2</color>
+    <color name="bootsplash_background">#FFFBF7</color>
+    <color name="ic_launcher_background">#D9532F</color>
 </resources>

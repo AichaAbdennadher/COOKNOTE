@@ -10,7 +10,12 @@ const Stack = createNativeStackNavigator<JournalStackParamList>();
 
 export function JournalStack() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        animation: 'slide_from_right',
+      }}
+    >
       <Stack.Screen name="JournalList" component={JournalListScreen} />
       <Stack.Screen name="JournalNewEntry" component={JournalNewEntryScreen} />
       <Stack.Screen name="JournalDetail" component={JournalDetailScreen} />

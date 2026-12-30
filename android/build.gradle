@@ -4,7 +4,7 @@ buildscript {
         minSdkVersion = 24
         compileSdkVersion = 37
         targetSdkVersion = 37
-        ndkVersion = "27.3.13750724"
+        ndkVersion = "29.0.14206865"
         kotlinVersion = "2.3.21"
     }
     repositories {
@@ -19,3 +19,18 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+subprojects { project ->
+    if (project.name == "react-native-image-picker") {
+        def fixSdk = {
+            if (project.hasProperty("android")) {
+                project.android.compileSdkVersion rootProject.ext.compileSdkVersion
+            }
+        }
+        if (project.state.executed) {
+            fixSdk()
+        } else {
+            project.afterEvaluate { fixSdk() }
+        }
+    }
+}

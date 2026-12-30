@@ -1,14 +1,24 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Linking,
+  NativeModules,
+  Platform,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   Camera,
+  CommonResolutions,
   isScannedCode,
   useCameraDevice,
   useCameraPermission,
   useObjectOutput,
+  usePhotoOutput,
+  type CameraDevice,
 } from 'react-native-vision-camera';
-import { CameraOff, X } from 'lucide-react-native';
+import { CameraOff, ScanLine, X } from 'lucide-react-native';
 import { AppButton } from '@/components/atoms/AppButton';
 import { AppText } from '@/components/atoms/AppText';
 import { IconButton } from '@/components/atoms/IconButton';
@@ -27,9 +37,130 @@ type Props = NativeStackScreenProps<RootStackParamList, 'QRScannerModal'>;
 
 const QR_PREFIX = 'cooknote://recipe/';
 
+interface QRDecoderNativeModule {
+  decodeFromFile: (filePath: string) => Promise<string | null>;
+}
+
+const qrDecoder = NativeModules.QRDecoder as QRDecoderNativeModule | undefined;
+
+interface PlatformCameraProps {
+  device: CameraDevice;
+  isActive: boolean;
+  onCodeDetected: (value: string) => void;
+}
+
+function IOSQRScannerCamera({
+  device,
+  isActive,
+  onCodeDetected,
+}: PlatformCameraProps) {
+  const objectOutput = useObjectOutput({
+    types: ['qr'],
+    onObjectsScanned: (objects) => {
+      for (const obj of objects) {
+        if (isScannedCode(obj) && obj.value) {
+          onCodeDetected(obj.value);
+          break;
+        }
+      }
+    },
+  });
+
+  return (
+    <Camera
+      style={StyleSheet.absoluteFill}
+      device={device}
+      outputs={[objectOutput]}
+      isActive={isActive}
+    />
+  );
+}
+
+function AndroidQRScannerCamera({
+  device,
+  isActive,
+  onCodeDetected,
+  onNoCodeFound,
+}: PlatformCameraProps & { onNoCodeFound: () => void }) {
+  const photoOutput = usePhotoOutput({
+    targetResolution: CommonResolutions.HD_4_3,
+    qualityPrioritization: 'balanced',
+    quality: 0.75,
+  });
+  const outputs = useMemo(() => [photoOutput], [photoOutput]);
+  const [capturing, setCapturing] = useState(false);
+  const mountedRef = useRef(true);
+  const handleCameraError = useCallback((error: Error) => {
+    if (__DEV__) {
+      console.warn('[QRScannerModal]', error.message);
+    }
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const handleManualScan = useCallback(async () => {
+    if (!isActive || capturing || !qrDecoder) {
+      return;
+    }
+    setCapturing(true);
+    try {
+      const photo = await photoOutput.capturePhoto({}, {});
+      const tempPath = await photo.saveToTemporaryFileAsync();
+      photo.dispose();
+      const decoded = await qrDecoder.decodeFromFile(tempPath);
+      if (!mountedRef.current) {
+        return;
+      }
+      if (decoded) {
+        onCodeDetected(decoded);
+      } else {
+        onNoCodeFound();
+      }
+    } catch {
+      if (mountedRef.current) {
+        onNoCodeFound();
+      }
+    } finally {
+      if (mountedRef.current) {
+        setCapturing(false);
+      }
+    }
+  }, [capturing, isActive, onCodeDetected, onNoCodeFound, photoOutput]);
+
+  return (
+    <>
+      <Camera
+        style={StyleSheet.absoluteFill}
+        device={device}
+        outputs={outputs}
+        isActive={isActive}
+        implementationMode="compatible"
+        onError={handleCameraError}
+      />
+      {isActive ? (
+        <View style={styles.scanButtonBar}>
+          <AppButton
+            title={capturing ? 'Analyse du QR code…' : 'Scanner le QR code'}
+            onPress={handleManualScan}
+            loading={capturing}
+            leftIcon={<ScanLine size={18} color="#FFFFFF" />}
+            fullWidth
+          />
+        </View>
+      ) : null}
+    </>
+  );
+}
+
 export function QRScannerModal({ route, navigation }: Props) {
   const { callbackId } = route.params;
   const { colors, radius, spacing } = useTheme();
+  const isFocused = useIsFocused();
   const device = useCameraDevice('back');
   const { hasPermission, canRequestPermission, requestPermission } =
     useCameraPermission();
@@ -48,63 +179,55 @@ export function QRScannerModal({ route, navigation }: Props) {
     };
   }, [callbackId, canRequestPermission, hasPermission, requestPermission]);
 
-  const handleScannedValue = async (raw: string) => {
-    if (lockedRef.current) {
-      return;
-    }
-    lockedRef.current = true;
-    setChecking(true);
-    setScanError(null);
-
-    if (!raw.startsWith(QR_PREFIX)) {
-      setScanError(
-        `QR code non reconnu (« ${raw} »). Format attendu : cooknote://recipe/{id}`,
-      );
-      setChecking(false);
-      return;
-    }
-
-    const recipeId = raw.slice(QR_PREFIX.length).trim();
-    if (recipeId.length === 0) {
-      setScanError('Identifiant de recette manquant dans le QR code.');
-      setChecking(false);
-      return;
-    }
-
-    const customMatch = customRecipes.find((r) => r.id === recipeId);
-    if (customMatch) {
-      invokeModalCallback(callbackId, customMatch.id);
-      navigation.goBack();
-      return;
-    }
-
-    try {
-      const recipe = await recipeRepository.getById(recipeId);
-      invokeModalCallback(callbackId, recipe.id);
-      navigation.goBack();
-    } catch (err) {
-      if (err instanceof RecipeNotFoundError) {
-        setScanError(
-          `Aucune recette trouvée pour l'identifiant « ${recipeId} ».`,
-        );
-      } else {
-        setScanError('Erreur lors de la vérification du QR code.');
+  const handleScannedValue = useCallback(
+    async (raw: string) => {
+      if (lockedRef.current) {
+        return;
       }
-      setChecking(false);
-    }
-  };
+      lockedRef.current = true;
+      setChecking(true);
+      setScanError(null);
 
-  const objectOutput = useObjectOutput({
-    types: ['qr'],
-    onObjectsScanned: (objects) => {
-      for (const obj of objects) {
-        if (isScannedCode(obj) && obj.value) {
-          handleScannedValue(obj.value);
-          break;
+      const trimmed = raw.trim();
+      if (!trimmed.startsWith(QR_PREFIX)) {
+        setScanError(
+          `QR code non reconnu (« ${trimmed} »). Format attendu : cooknote://recipe/{id}`,
+        );
+        setChecking(false);
+        return;
+      }
+
+      const recipeId = trimmed.slice(QR_PREFIX.length).trim();
+      if (recipeId.length === 0) {
+        setScanError('Identifiant de recette manquant dans le QR code.');
+        setChecking(false);
+        return;
+      }
+
+      const customMatch = customRecipes.find((r) => r.id === recipeId);
+      if (customMatch) {
+        invokeModalCallback(callbackId, customMatch.id);
+        navigation.goBack();
+        return;
+      }
+
+      try {
+        const recipe = await recipeRepository.getById(recipeId);
+        invokeModalCallback(callbackId, recipe.id);
+        navigation.goBack();
+      } catch (err) {
+        if (err instanceof RecipeNotFoundError) {
+          setScanError(
+            `Aucune recette trouvée pour l'identifiant « ${recipeId} ».`,
+          );
+        } else {
+          setScanError('Erreur lors de la vérification du QR code.');
         }
+        setChecking(false);
       }
     },
-  });
+    [callbackId, customRecipes, navigation],
+  );
 
   const handleResetScan = () => {
     setScanError(null);
@@ -152,14 +275,28 @@ export function QRScannerModal({ route, navigation }: Props) {
     );
   }
 
+  const isCameraActive = isFocused && !scanError && !checking;
+
   return (
     <View style={styles.fullscreen}>
-      <Camera
-        style={StyleSheet.absoluteFill}
-        device={device}
-        outputs={[objectOutput]}
-        isActive={!scanError && !checking}
-      />
+      {Platform.OS === 'ios' ? (
+        <IOSQRScannerCamera
+          device={device}
+          isActive={isCameraActive}
+          onCodeDetected={handleScannedValue}
+        />
+      ) : (
+        <AndroidQRScannerCamera
+          device={device}
+          isActive={isCameraActive}
+          onCodeDetected={handleScannedValue}
+          onNoCodeFound={() =>
+            setScanError(
+              'Aucun QR code détecté dans le cadre. Rapprochez-vous et réessayez.',
+            )
+          }
+        />
+      )}
 
       <View style={[styles.topBar, { padding: spacing.md }]}>
         <IconButton
@@ -171,18 +308,22 @@ export function QRScannerModal({ route, navigation }: Props) {
         />
       </View>
 
-      <View style={styles.frameContainer}>
-        <View style={[styles.scanFrame, { borderRadius: radius.lg }]} />
-        <AppText
-          variant="bodyBold"
-          color="#FFFFFF"
-          align="center"
-          style={{ marginTop: spacing.md }}
+      <View style={styles.frameContainer} pointerEvents="none">
+        <View style={[styles.scanFrame, { borderRadius: radius.lg }]}>
+          <ScanLine size={28} color="rgba(255,255,255,0.65)" />
+        </View>
+        <View
+          style={[
+            styles.hintPill,
+            { borderRadius: radius.full, marginTop: spacing.md },
+          ]}
         >
-          {checking
-            ? 'Vérification de la recette…'
-            : 'Placez le QR code cooknote://recipe/... dans le cadre'}
-        </AppText>
+          <AppText variant="bodyBold" color="#FFFFFF" align="center">
+            {checking
+              ? 'Vérification de la recette…'
+              : 'Placez le QR code cooknote://recipe/... dans le cadre'}
+          </AppText>
+        </View>
       </View>
 
       {scanError ? (
@@ -191,6 +332,7 @@ export function QRScannerModal({ route, navigation }: Props) {
             styles.errorBanner,
             {
               backgroundColor: colors.surface,
+              borderColor: colors.border,
               borderRadius: radius.lg,
               padding: spacing.md,
               margin: spacing.md,
@@ -201,7 +343,11 @@ export function QRScannerModal({ route, navigation }: Props) {
           <AppText variant="bodyBold" color={colors.danger}>
             {scanError}
           </AppText>
-          <AppButton title="Scanner à nouveau" onPress={handleResetScan} fullWidth />
+          <AppButton
+            title="Scanner à nouveau"
+            onPress={handleResetScan}
+            fullWidth
+          />
         </View>
       ) : null}
     </View>
@@ -239,11 +385,26 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: '#FFFFFF',
     backgroundColor: 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hintPill: {
+    backgroundColor: 'rgba(20, 18, 16, 0.72)',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
   },
   errorBanner: {
     position: 'absolute',
     bottom: 24,
     left: 0,
     right: 0,
+    borderWidth: 1,
+  },
+  scanButtonBar: {
+    position: 'absolute',
+    bottom: 32,
+    left: 24,
+    right: 24,
+    zIndex: 10,
   },
 });
