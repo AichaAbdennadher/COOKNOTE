@@ -7,7 +7,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { Header } from '@/components/organisms/Header';
 import { useTheme } from '@/theme';
 
@@ -18,6 +18,8 @@ export interface AppLayoutProps {
   headerRight?: ReactNode;
   scrollable?: boolean;
   keyboardAware?: boolean;
+  edges?: Edge[];
+  backgroundElement?: ReactNode;
   children: ReactNode;
 }
 
@@ -28,6 +30,8 @@ export function AppLayout({
   headerRight,
   scrollable = false,
   keyboardAware = false,
+  edges = ['top', 'left', 'right'],
+  backgroundElement,
   children,
 }: AppLayoutProps) {
   const { colors, isDark } = useTheme();
@@ -56,25 +60,28 @@ export function AppLayout({
   );
 
   return (
-    <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: colors.background }]}
-      edges={['top', 'left', 'right']}
-    >
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-      {title ? (
-        <Header
-          title={title}
-          onBack={onBack}
-          onProfilePress={onProfilePress}
-          rightElement={headerRight}
-        />
-      ) : null}
-      {wrappedBody}
-    </SafeAreaView>
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      {backgroundElement}
+      <SafeAreaView style={styles.safeArea} edges={edges}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+        {title ? (
+          <Header
+            title={title}
+            onBack={onBack}
+            onProfilePress={onProfilePress}
+            rightElement={headerRight}
+          />
+        ) : null}
+        {wrappedBody}
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   safeArea: {
     flex: 1,
   },
