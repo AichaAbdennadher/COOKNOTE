@@ -3,7 +3,8 @@ export type Category =
   | 'plat'
   | 'dessert'
   | 'petit-dejeuner'
-  | 'snack';
+  | 'snack'
+  | 'boisson';
 
 export type Difficulty = 'facile' | 'moyen' | 'difficile';
 
@@ -42,6 +43,7 @@ export const CATEGORIES: Category[] = [
   'dessert',
   'petit-dejeuner',
   'snack',
+  'boisson',
 ];
 
 export const CATEGORY_METADATA: Record<Category, CategoryMeta> = {
@@ -74,6 +76,12 @@ export const CATEGORY_METADATA: Record<Category, CategoryMeta> = {
     label: 'Snacks',
     color: '#7C3AED',
     bgTint: '#F3E8FF',
+  },
+  boisson: {
+    key: 'boisson',
+    label: 'Boissons',
+    color: '#0D9488',
+    bgTint: '#CCFBF1',
   },
 };
 
