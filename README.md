@@ -102,14 +102,3 @@ L'APK autonome (bundle JS embarqué, utilisable sans Metro) est généré dans `
 | Carnet de cuisine | Nouvelle réalisation | Profil |
 | :---: | :---: | :---: |
 | ![Carnet de cuisine](docs/screenshots/5940afd1-0be8-4c3b-8e44-8ceb0a864898.jpg) | ![Nouvelle réalisation](docs/screenshots/fd93ce62-9d99-4b7f-b7a4-9894cd16a62f.jpg) | ![Profil](docs/screenshots/cba0b213-1257-4e02-a112-2bf04323ffe9.jpg) |
-
----
-
-## Répartition des tâches du binôme
-
-> À compléter / ajuster selon les commits finaux de chaque membre (`git shortlog -sn`).
-
-| Membre | Responsabilités principales |
-| :--- | :--- |
-| **Aicha Abdennadher** | *Ex. : Architecture, Design System, Découvrir, Détail recette, Mes recettes, Courses, Tests & Documentation* |
-| **Membre 2** | *Ex. : Authentification, Stores Zustand & MMKV, Carnet, VisionCamera / QR Scanner, Profil & Build Android* |
