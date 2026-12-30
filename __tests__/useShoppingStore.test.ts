@@ -56,10 +56,30 @@ describe('useShoppingStore', () => {
     expect(selectShoppingStats(useShoppingStore.getState(), 'u-1')).toEqual({
       checkedCount: 1,
       totalCount: 2,
+      progressPercent: 50,
+      summaryText: '1 / 2 articles achetés',
     });
     expect(selectShoppingStats(useShoppingStore.getState(), 'u-2')).toEqual({
       checkedCount: 0,
       totalCount: 0,
+      progressPercent: 0,
+      summaryText: '0 / 0 article acheté',
     });
+  });
+
+  it('removes an individual ingredient by id', () => {
+    const store = useShoppingStore.getState();
+    store.addRecipeIngredients('u-1', sampleRecipe, 2);
+    const items = useShoppingStore.getState().itemsByUser['u-1'] ?? [];
+    expect(items).toHaveLength(2);
+
+    const firstId = items[0]?.id;
+    if (firstId) {
+      store.removeItem('u-1', firstId);
+    }
+
+    const remaining = useShoppingStore.getState().itemsByUser['u-1'] ?? [];
+    expect(remaining).toHaveLength(1);
+    expect(remaining[0]?.name).toBe('Thon');
   });
 });

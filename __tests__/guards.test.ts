@@ -18,7 +18,9 @@ describe('recipe type guards', () => {
   });
 
   it('returns false for invalid category or missing fields', () => {
-    expect(isRecipe({ ...validRecipe, category: 'boisson' })).toBe(false);
+    expect(isRecipe({ ...validRecipe, category: 'categorie-invalide' })).toBe(
+      false,
+    );
     expect(isRecipe({ ...validRecipe, ingredients: [] })).toBe(false);
     expect(isRecipe(null)).toBe(false);
   });
