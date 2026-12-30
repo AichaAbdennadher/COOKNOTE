@@ -102,3 +102,25 @@ L'APK autonome (bundle JS embarqué, utilisable sans Metro) est généré dans `
 | Carnet de cuisine | Nouvelle réalisation | Profil |
 | :---: | :---: | :---: |
 | ![Carnet de cuisine](docs/screenshots/5940afd1-0be8-4c3b-8e44-8ceb0a864898.jpg) | ![Nouvelle réalisation](docs/screenshots/fd93ce62-9d99-4b7f-b7a4-9894cd16a62f.jpg) | ![Profil](docs/screenshots/cba0b213-1257-4e02-a112-2bf04323ffe9.jpg) |
+
+---
+
+## Branches de fonctionnalités (`feature/*`)
+
+Toutes les fonctionnalités ont été développées sur des branches dédiées puis fusionnées dans `main` :
+
+| Branche | Description |
+| :--- | :--- |
+| `feature/setup-config` | Configuration TypeScript strict (`noUncheckedIndexedAccess`), alias `@/` et permissions Android |
+| `feature/design-system` | `ThemeContext` (clair/sombre), adaptateur MMKV et composants Atomic Design |
+| `feature/types-utils-repository` | Types métier, gardes de type (`isRecipe`), validateurs, crypto (`PBKDF2`) et `recipeRepository` |
+| `feature/catalog-and-assets` | Catalogue JSON initial, images locales, icône adaptative et `BootSplash` |
+| `feature/zustand-stores` | 5 stores Zustand persistés dans MMKV, `useStoresHydrated` et hooks utilisateur |
+| `feature/navigation-and-auth` | Navigation typée, `AuthStack`, `LoginScreen` et `RegisterScreen` |
+| `feature/discover-and-recipes` | Écrans Découvrir, Catégorie, Détail recette, Mes recettes et formulaire dynamique |
+| `feature/shopping-journal-profile` | Onglets Courses, Carnet, Profil, `RootNavigator` et modales VisionCamera |
+| `feature/tests-and-docs` | Tests unitaires Jest (`scaleQuantity`, `validators`, `guards`, `useShoppingStore`) et `README.md` |
+| `feature/ui-auth-redesign` | Refonte UI/UX Connexion & Inscription avec arrière-plan culinaire |
+| `feature/recipes-catalog-and-discover` | Refonte Découvrir & Détail recette, ajout de la catégorie **Boissons** et photos réelles |
+| `feature/my-recipes-and-shopping` | Refonte Mes recettes et Liste de courses (`SectionList`, progression et sélecteur Zustand) |
+| `feature/journal-qr-and-native` | Décodeur QR natif MLKit (`QRDecoderModule`), mise à jour du logo et du `BootSplash` |
