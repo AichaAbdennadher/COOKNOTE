@@ -47,6 +47,57 @@ export function validateConfirmPassword(
   return null;
 }
 
+export type PasswordStrengthLevel = 0 | 1 | 2 | 3 | 4;
+
+export interface PasswordStrengthResult {
+  score: PasswordStrengthLevel;
+  label: string;
+  checks: {
+    minLength: boolean;
+    hasUppercase: boolean;
+    hasNumber: boolean;
+    hasSpecial: boolean;
+  };
+}
+
+export function getPasswordStrength(password: string): PasswordStrengthResult {
+  const checks = {
+    minLength: password.length >= 8,
+    hasUppercase: /[A-Z]/.test(password),
+    hasNumber: /\d/.test(password),
+    hasSpecial: /[^A-Za-z0-9]/.test(password),
+  };
+
+  if (password.length === 0) {
+    return { score: 0, label: '', checks };
+  }
+
+  let rawScore = 0;
+  if (checks.minLength) rawScore += 1;
+  if (checks.hasUppercase) rawScore += 1;
+  if (checks.hasNumber) rawScore += 1;
+  if (checks.hasSpecial) rawScore += 1;
+
+  // Ensure non-empty short password still shows level 1 ("Faible")
+  const score = Math.max(1, Math.min(4, rawScore)) as Exclude<
+    PasswordStrengthLevel,
+    0
+  >;
+
+  const labels: Record<Exclude<PasswordStrengthLevel, 0>, string> = {
+    1: 'Faible',
+    2: 'Moyen',
+    3: 'Bon',
+    4: 'Fort',
+  };
+
+  return {
+    score: checks.minLength ? score : 1,
+    label: checks.minLength ? labels[score] : 'Faible',
+    checks,
+  };
+}
+
 export interface RecipeFormErrors {
   title?: string;
   durationMin?: string;
