@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { RecipeForm } from '@/components/organisms/RecipeForm';
@@ -62,19 +62,40 @@ export function RecipeFormScreen({ route, navigation }: Props) {
   };
 
   const handlePickGallery = async (): Promise<string | null> => {
-    const res = await launchImageLibrary({
-      mediaType: 'photo',
-      quality: 0.8,
-      selectionLimit: 1,
-    });
-    if (res.didCancel) {
-      return null;
-    }
-    const assetUri = res.assets?.[0]?.uri;
-    if (!assetUri) {
-      return null;
-    }
     try {
+      const res = await launchImageLibrary({
+        mediaType: 'photo',
+        quality: 0.8,
+        selectionLimit: 1,
+      });
+      if (res.didCancel) {
+        return null;
+      }
+      if (res.errorCode === 'permission') {
+        Alert.alert(
+          'Accès galerie refusé',
+          "Autorisez l'accès à vos photos dans les réglages pour choisir une image.",
+          [
+            { text: 'Annuler', style: 'cancel' },
+            {
+              text: 'Ouvrir les réglages',
+              onPress: () => Linking.openSettings(),
+            },
+          ],
+        );
+        return null;
+      }
+      if (res.errorCode) {
+        Alert.alert(
+          'Erreur galerie',
+          res.errorMessage ?? "Impossible d'ouvrir la galerie photos.",
+        );
+        return null;
+      }
+      const assetUri = res.assets?.[0]?.uri;
+      if (!assetUri) {
+        return null;
+      }
       return await persistPhotoToDocuments(assetUri);
     } catch {
       Alert.alert(
@@ -103,6 +124,7 @@ export function RecipeFormScreen({ route, navigation }: Props) {
       onBack={() => navigation.goBack()}
       scrollable
       keyboardAware
+      edges={['top', 'bottom', 'left', 'right']}
     >
       <RecipeForm
         initialValue={initialValue}
