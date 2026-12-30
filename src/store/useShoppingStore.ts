@@ -15,6 +15,7 @@ export interface ShoppingActions {
     servings: number,
   ) => void;
   toggleItem: (userId: string, itemId: string) => void;
+  removeItem: (userId: string, itemId: string) => void;
   removeChecked: (userId: string) => void;
   clearAll: (userId: string) => void;
   clearUserShopping: (userId: string) => void;
@@ -25,6 +26,8 @@ export type ShoppingStore = ShoppingState & ShoppingActions;
 export interface ShoppingStats {
   checkedCount: number;
   totalCount: number;
+  progressPercent: number;
+  summaryText: string;
 }
 
 export function selectShoppingStats(
@@ -32,16 +35,30 @@ export function selectShoppingStats(
   userId: string | undefined,
 ): ShoppingStats {
   if (!userId) {
-    return { checkedCount: 0, totalCount: 0 };
+    return {
+      checkedCount: 0,
+      totalCount: 0,
+      progressPercent: 0,
+      summaryText: '0 / 0 article acheté',
+    };
   }
   const items = state.itemsByUser[userId] ?? [];
+  const totalCount = items.length;
   const checkedCount = items.reduce(
     (acc, item) => (item.checked ? acc + 1 : acc),
     0,
   );
+  const progressPercent =
+    totalCount > 0 ? Math.round((checkedCount / totalCount) * 100) : 0;
+  const summaryText = `${checkedCount} / ${totalCount} ${
+    totalCount > 1 ? 'articles achetés' : 'article acheté'
+  }`;
+
   return {
     checkedCount,
-    totalCount: items.length,
+    totalCount,
+    progressPercent,
+    summaryText,
   };
 }
 
@@ -109,6 +126,18 @@ export const useShoppingStore = create<ShoppingStore>()(
               [userId]: existing.map((item) =>
                 item.id === itemId ? { ...item, checked: !item.checked } : item,
               ),
+            },
+          };
+        });
+      },
+
+      removeItem: (userId, itemId) => {
+        set((state) => {
+          const existing = state.itemsByUser[userId] ?? [];
+          return {
+            itemsByUser: {
+              ...state.itemsByUser,
+              [userId]: existing.filter((item) => item.id !== itemId),
             },
           };
         });
